@@ -138,7 +138,7 @@ auto myEventDelegate = ms::EventDelegate::create<...>(...);
 ```
 
 ## Event Managers
-An ofxEventManger is a class that supports both single and multithreaded event queueing and immediate event triggering which will dispatch events to any added event delegate.  
+An ofxMediaSystem `EventManger` is a class that supports both single and multithreaded event queueing and immediate event triggering which will dispatch events to any added event delegate.  
 ```c++
 ms::EventManager mManager;
 //add delegate to listen for messages typed `MyEventType`
@@ -174,5 +174,19 @@ mManager.queueThreadedEvent<MyEventType>(args...);
 //main thread
 mManager.processEvents(); //will process all threaded events first, followed by single threaded events 
 ```
+**NOTE: it is critical to avoid undefined behavior that an EventDelegate not outlive its instance.  It is a best practice to call `removeDelegate` in destructors or shutdown or stop methods to avoid this dangling pointer issue.**
 
 ## Global Event Manager
+ofxMediaSystem uses its `Singleton<typename>` util to give global access to a static `EventManager`.  This event manager is convenient to use for events triggered or queued from objects outside of any scene, like a hardware interface or a network connection or some library integration, etc.   The global event manager ties itself into `ofApp::update` via the ofEvent automatically.
+```c++
+triggerGlobalEvent<...>(...);
+queueGlobalEvent<...>(...);
+addGlobalEventDelegate<...>(...);
+removeGlobalEventDelegate<...>(...);
+//etc.
+``` 
+
+**NOTE: it is critical to avoid undefined behavior that an EventDelegate not outlive its instance.  It is a best practice to call `removeGlobalEventDelegate...` when an object is going out of scope.** 
+
+Another important note is that because the global event manager is global, any member of any scene that subscribes to it will receive its messages regardless of whether or not it is the current scene.  For that reason it is best practice to subscribe to global events in a scene's `Start` moment and unsubscribe in a scene's `Stop` moment.
+
