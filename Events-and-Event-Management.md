@@ -1,4 +1,5 @@
 # Event Subsystem
+ofxMediaSystem implements a pattern very similar to the observer pattern for passing data around during runtime.  The idea is to decouple object interactions from a rigid interface.  The best practice is to use built-in events and create user-defined specialized ones that any object in the system can subscribe to or trigger.  All of these events would pass though an event manager at the Scene scope (inter-scene communication) or the Global scope (scene-to-scene/app-to-scenes communication).
 
 ## Events
 All events in ofxMediaSystem derive from `IEvent` which enforces that all events have a `mediasystem::type_id_t getType()` method.  The user must guarantee that the returned result from `getType()` is unique.  There is a convenience wrapper for automatically overriding the IEvent class with a unique type identifier.  `mediasystem::Event<typename myEventType>`. Which uses the user provided type to create the unique identifier.
