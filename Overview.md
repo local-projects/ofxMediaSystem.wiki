@@ -54,8 +54,3 @@ mSceneManager.update();
 //will emit draw event in the current scene
 mSceneManager.draw();
 ```
-
-## Scenes
-In ofxMediaSystem these states are known as 'scenes'.  A scene will house all the objects and logic for given state of the application.  Scenes can be extended through inheritance, leveraging the optional virtual interface, or via a delegate system that mirrors the virtual interface, allowing application logic to hook into the scene at any point during runtime.  Though a single scene, can be used on its own, 
- 
-For maximum flexibility, ofxMediaSystem makes extensive use of [type-erased function delegates](https://www.codeproject.com/Articles/1170503/The-Impossibly-Fast-Cplusplus-Delegates-Fixed).  
