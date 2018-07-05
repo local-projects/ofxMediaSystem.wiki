@@ -99,12 +99,10 @@ ms::EventStatus MySystem::onNewComponent(const ms::IEventRef& event)
     auto componentHandle = new_comp->getComponentHandle();
     auto entHandle = new_comp->getEntityHandle();
     
-    auto someOtherComponentHandle = entHandle.lock()->getComponentHandle<SomeOtherComponent>();
-
     if(auto myComponent = componentHandle.lock()){
-        //this example data structure creates pairs of component handles that belong to the same entity and holds 
-        //them in some order defined by the MyComponent::order int
-        mData.insertItem( myComponent->order, someOtherComponentHandle, componentHandle );
+        //this example data structure creates pairs of handles
+        //in some order defined by the MyComponent::order int
+        mData.insertItem(myComponent->order, componentHandle, entHandle);
     }
     return ms::EventStatus::SUCCESS;
 }
@@ -117,13 +115,11 @@ ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event)
     auto end = mData.end();
     while(it!=end){
         auto& item = *it; //get the std::pair<std::weak_ptr<MyComponent>, std::weak_ptr<SomeOtherComponent>>
-        auto comp = item.second.lock(); //get a shared_ptr to MyComponent
-        auto otherComp = item.first.lock(); //get a shared_ptr to SomeOtherComponent
-        if(comp && otherComp){
-            //otherwise do something with these components on the same entity
+        if(auto comp = item.firs.lock()){ //get a shared_ptr to MyComponent, if its expired...
+            //otherwise do something with this component and other components accessed through item.second! hooray
             ++it;
         }else{
-            //if either of them is nullptr, meaning it one was destroyed, then lets forget about this item
+            //... it means it one was destroyed, then lets forget about this item
             it = mData.erase(it);
         }
     }
