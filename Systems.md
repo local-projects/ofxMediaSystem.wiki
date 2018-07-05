@@ -10,8 +10,8 @@ scene.destroySystem<MySystem>();
 ```
 
 Systems are useful for performing operations a set or multiple sets of components.  There are two ways to gain access to components.  
-1) independent of their entity relationship via a `ComponentMap` from `scene.getComponents<typename>()`
-2) intercept the `NewComponent<typename>` event and gain access to the entity involved. 
+1) independent of their entity relationship via a `ms::ComponentMap` from `scene.getComponents<typename ComponentType>()`
+2) intercept the `ms::NewComponent<typename ComponentType>` event and gain access to the entity involved. Anytime a new component is created, the scene automatically dispatches an event containing the new component and the entity it belongs to.
 ```c++
 
 struct MyComponent {
