@@ -29,16 +29,27 @@ public:
     MySystem(Scene& scene);
 ...
 private:
+    ms::Scene& mScene;
     ms::EventStatus onUpdate(const ms::IEventRef& event);
 ...
 };
 
-MySystem::MySystem(Scene& scene){
+...
+
+MySystem::MySystem(Scene& scene):mScene(scene)
+{
     mComponents = scene.getComponents<MyComponent>();
     scene.addDelegate<ms::Update>(ms::EventDelegate::create<MySystem,&MySystem::onUpdate>(this));
 }
 
-ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event){
+MySystem::~MySystem()
+{
+    //best practice to remove the delegates on destruction
+    mScene.removeDelegate<ms::Update>(ms::EventDelegate::create<MySystem,&MySystem::onUpdate>(this));
+}
+
+ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event)
+{
     auto update_event = std::static_pointer_cast<ms::Update>(event);
     auto delta_time = update_event->getLastFrameTime();
     auto iter = mComponents.iter();
@@ -57,32 +68,47 @@ ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event){
 class MySystem {
 public:
     MySystem(Scene& scene);
+    ~MySystem();
 ...
 private:
     ms::EventStatus onNewComponent(const ms::IEventRef& event);
     ms::EventStatus onUpdate(const ms::IEventRef& event);
     SomeDataStructure mData;
+    ms::Scene& mScene;
 ...
 };
 
-MySystem::MySystem(Scene& scene){
+...
+
+MySystem::MySystem(Scene& scene):mScene(scene)
+{
     scene.addDelegate<ms::NewComponent<MyComponent>>(ms::EventDelegate::create<MySystem,&MySystem::onNewComponent>(this));
     scene.addDelegate<ms::Update>(ms::EventDelegate::create<MySystem,&MySystem::onUpdate>(this));
 }
 
-ms::EventStatus MySystem::onNewComponent(const ms::IEventRef& event){
+MySystem::~MySystem()
+{
+    //best practice to remove the delegates on destruction
+    mScene.removeDelegate<ms::NewComponent<MyComponent>>(ms::EventDelegate::create<MySystem,&MySystem::onNewComponent>(this));
+    mScene.removeDelegate<ms::Update>(ms::EventDelegate::create<MySystem,&MySystem::onUpdate>(this));
+}
+
+ms::EventStatus MySystem::onNewComponent(const ms::IEventRef& event)
+{
     auto new_comp = std::static_pointer_cast<ms::NewComponent<MyComponent>>(event);
     auto componentHandle = new_comp->getComponentHandle();
     auto entHandle = new_comp->getEntityHandle();
     
-    auto someOtherComponentHandle = entHandle.lock()->getComponent<SomeOtherComponent>();
+    auto someOtherComponentHandle = entHandle.lock()->getComponentHandle<SomeOtherComponent>();
 
+    //this example data structure creates pairs of component handles that belong to the same entity
     mData.insertItem( someOtherComponentHandle, componentHandle );
 
     return ms::EventStatus::SUCEESS;
 }
 
-ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event){
+ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event)
+{
     auto update_event = std::static_pointer_cast<ms::Update>(event);
     auto delta_time = update_event->getLastFrameTime();
     //iterate the data you've gathered.
@@ -90,13 +116,14 @@ ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event){
     auto it = mData.begin();
     auto end = mData.end();
     while(it!=end){
-        auto& item = *it;
-        auto comp = item.second.lock();
-        auto otherComp = item.first.lock();
+        auto& item = *it; //get the std::pair<std::weak_ptr<MyComponent>, std::weak_ptr<SomeOtherComponent>>
+        auto comp = item.second.lock(); //get a shared_ptr to MyComponent
+        auto otherComp = item.first.lock(); //get a shared_ptr to SomeOtherComponent
         if(comp && otherComp){
-            //do something with these components on the same entity
+            //otherwise do something with these components on the same entity
             ++it;
         }else{
+            //if either of them is nullptr, meaning it one was destroyed, then lets forget about this item
             it = mData.erase(it);
         }
     }
