@@ -111,9 +111,7 @@ ms::EventStatus MySystem::onNewComponent(const ms::IEventRef& event)
 
 ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event)
 {
-    auto update_event = std::static_pointer_cast<ms::Update>(event);
-    auto delta_time = update_event->getLastFrameTime();
-    //iterate the data you've gathered.
+    //iterate the data you've gathered, ignoring the data from the ms::Update event
     //if entities have been destroyed etc. remove their handles from the structure
     auto it = mData.begin();
     auto end = mData.end();
