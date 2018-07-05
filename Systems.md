@@ -58,7 +58,7 @@ ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event)
         component->update(delta_time);
         //do other things...
     }
-    return ms::EventStatus::SUCEESS;
+    return ms::EventStatus::SUCCESS;
 }
 
 ///////////
@@ -101,10 +101,12 @@ ms::EventStatus MySystem::onNewComponent(const ms::IEventRef& event)
     
     auto someOtherComponentHandle = entHandle.lock()->getComponentHandle<SomeOtherComponent>();
 
-    //this example data structure creates pairs of component handles that belong to the same entity
-    mData.insertItem( someOtherComponentHandle, componentHandle );
-
-    return ms::EventStatus::SUCEESS;
+    if(auto myComponent = componentHandle.lock()){
+        //this example data structure creates pairs of component handles that belong to the same entity and holds 
+        //them in some order defined by the MyComponent::order int
+        mData.insertItem( myComponent->order, someOtherComponentHandle, componentHandle );
+    }
+    return ms::EventStatus::SUCCESS;
 }
 
 ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event)
@@ -127,7 +129,7 @@ ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event)
             it = mData.erase(it);
         }
     }
-    return ms::EventStatus::SUCEESS;
+    return ms::EventStatus::SUCCESS;
 }
 
 ```
