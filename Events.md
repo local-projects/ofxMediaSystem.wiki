@@ -2,11 +2,28 @@
 ofxMediaSystem implements a pattern very similar to the observer pattern for passing data around during runtime.  The idea is to decouple object interactions from a rigid interface.  The best practice is to use built-in events and create user-defined specialized ones that any object in the system can subscribe to or trigger.  All of these events would pass though an event manager at the Scene scope (inter-scene communication) or the Global scope (scene-to-scene/app-to-scenes communication).
 
 ## Events
-All events in ofxMediaSystem derive from `IEvent` which enforces that all events have a `mediasystem::type_id_t getType()` method.  The user must guarantee that the returned result from `getType()` is unique.  There is a convenience wrapper for automatically overriding the IEvent class with a unique type identifier.  `mediasystem::Event<typename myEventType>`. Which uses the user provided type to create the unique identifier.
+All events in ofxMediaSystem derive from `IEvent` which enforces that all events have a `ms::type_id_t getType()` method.  The user must guarantee that the returned result from `getType()` is unique.  There is a convenience wrapper for automatically overriding the IEvent class with a unique type identifier.  `ms::Event<typename myEventType>`. Which uses the user provided type to create the unique identifier.
 ```c++
-class MyImportantEvent : public mediasystem::Event<MyImportantEvent> {
+//the wrapper from mediasystem/events/IEvent.h
+//base class for all events
+namespace mediasystem {
+struct IEvent {
+    virtual type_id_t getType() const = 0;
+};
+//convenience wrapper for easy overloading of pure virtual function in base class
+template<typename EventType>
+struct Event : IEvent {
+    type_id_t getType() const override { return type_id<EventType>; }
+};
+}//end namespace mediasystem
+//see the type_id_t page in the wiki for more info on how type_id<typename> works.
+...
+
+//use the above tools to create our own event
+class MyImportantEvent : public ms::Event<MyImportantEvent> {
    public:
-   ...
+    ...
+    //our own unique data here...
 };
 ```
 `IEventRef` is an alias for `std::shared_ptr<IEvent>`, events leverage polymorphism to pass different types of data through one interface
