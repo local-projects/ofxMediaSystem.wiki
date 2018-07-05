@@ -1,4 +1,4 @@
-# Overview
+# ofxMediaSystem Overview
 ofxMediaSystem is a flexible data structure for generically composing data and logic in openFrameworks applications that require many different states of operation. 
 ```c++
 using namespace mediasystem;
