@@ -41,7 +41,7 @@ see `mediasystem/events/SceneEvents.h` and `mediasystem/events/GlobalEvents.h`
 
 Order of general `Scene` events:
 
-`Start > TransitionIn > TransitionUpdate... > TransitionInComplete > ( Update > Draw )... > SceneChange > TransitionOut > TransitionUpdate... > TransitionOutComplete > Stop`
+`Start > TransitionIn > TransitionUpdate... > TransitionInComplete > (Update > Draw)... > SceneChange > TransitionOut > TransitionUpdate... > TransitionOutComplete > Stop`
 
 * `Start` - dispatched each time `Scene::notifyStart()` is called (usually by the `SceneManager`). Used for setting or resuming state each time a `Scene` is beginning.
 * `Stop` - dispatched each time `Scene::notifyStop()` is called (usually by the `SceneManager`). Used for saving or cleaning up state each time a `Scene` is ending.
