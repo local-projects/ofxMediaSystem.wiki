@@ -1,0 +1,88 @@
+Systems in ofxMediaSystem are a bit vague.  There's no best practice for using them other than that they are generically stored in a generic `std::map<type_id_t,std::shared_ptr<void>>` typed hashmap inside `ms::SystemManager`.  A Scene has a `SystemManager` with a passthrough interface for convenience.  
+```c++
+auto mySystem = scene.createSystem<MySystem>(...);
+...
+if(auto mySystem = scene.getSystem<MySystem>()){
+    //do something here
+}
+...
+scene.destroySystem<MySystem>();
+```
+
+Systems are useful for performing operations a set or multiple sets of components.  There are two ways to gain access to components.  
+1) independent of their entity relationship via a `ComponentMap` from `scene.getComponents<typename>()`
+2) intercept the `NewComponent<typename>` event and gain access to the entity involved. 
+```c++
+
+struct MyComponent {
+void update(float delta_time);
+int order;
+...
+};
+
+///////////
+///Method 1
+///////////
+
+class MySystem {
+public:
+    MySystem(Scene& scene);
+...
+private:
+    ms::EventStatus onUpdate(const ms::IEventRef& event);
+...
+};
+
+MySystem::MySystem(Scene& scene){
+    mComponents = scene.getComponents<MyComponent>();
+    scene.addDelegate<ms::Update>(ms::EventDelegate::create<MySystem,&MySystem::onUpdate>(this));
+}
+
+ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event){
+    auto update_event = std::static_pointer_cast<ms::Update>(event);
+    auto delta_time = update_event->getLastFrameTime();
+    auto iter = mComponents.iter();
+    //update components by whatever means the system needs
+    while(auto component = iter.next()){
+        component->update(delta_time);
+        //do other things...
+    }
+    return ms::EventStatus::SUCEESS;
+}
+
+///////////
+///Method 2
+///////////
+
+class MySystem {
+public:
+    MySystem(Scene& scene);
+...
+private:
+    ms::EventStatus onNewComponent(const ms::IEventRef& event);
+    ms::EventStatus onUpdate(const ms::IEventRef& event);
+    SomeDataStructure mData;
+...
+};
+
+MySystem::MySystem(Scene& scene){
+    scene.addDelegate<ms::NewComponent<MyComponent>>(ms::EventDelegate::create<MySystem,&MySystem::onNewComponent>(this));
+    scene.addDelegate<ms::Update>(ms::EventDelegate::create<MySystem,&MySystem::onUpdate>(this));
+}
+
+
+
+ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event){
+    auto update_event = std::static_pointer_cast<ms::Update>(event);
+    auto delta_time = update_event->getLastFrameTime();
+    auto iter = mComponents.iter();
+    //update components by whatever means the system needs
+    while(auto component = iter.next()){
+        component->update(delta_time);
+        //do other things...
+    }
+    return ms::EventStatus::SUCEESS;
+}
+
+```
+
