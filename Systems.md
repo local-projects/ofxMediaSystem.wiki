@@ -70,16 +70,35 @@ MySystem::MySystem(Scene& scene){
     scene.addDelegate<ms::Update>(ms::EventDelegate::create<MySystem,&MySystem::onUpdate>(this));
 }
 
+ms::EventStatus MySystem::onNewComponent(const ms::IEventRef& event){
+    auto new_comp = std::static_pointer_cast<ms::NewComponent<MyComponent>>(event);
+    auto componentHandle = new_comp->getComponentHandle();
+    auto entHandle = new_comp->getEntityHandle();
+    
+    auto someOtherComponentHandle = entHandle.lock()->getComponent<SomeOtherComponent>();
 
+    mData.insertItem( someOtherComponentHandle, componentHandle );
+
+    return ms::EventStatus::SUCEESS;
+}
 
 ms::EventStatus MySystem::onUpdate(const ms::IEventRef& event){
     auto update_event = std::static_pointer_cast<ms::Update>(event);
     auto delta_time = update_event->getLastFrameTime();
-    auto iter = mComponents.iter();
-    //update components by whatever means the system needs
-    while(auto component = iter.next()){
-        component->update(delta_time);
-        //do other things...
+    //iterate the data you've gathered.
+    //if entities have been destroyed etc. remove their handles from the structure
+    auto it = mData.begin();
+    auto end = mData.end();
+    while(it!=end){
+        auto& item = *it;
+        auto comp = item.second.lock();
+        auto otherComp = item.first.lock();
+        if(comp && otherComp){
+            //do something with these components on the same entity
+            ++it;
+        }else{
+            it = mData.erase(it);
+        }
     }
     return ms::EventStatus::SUCEESS;
 }
